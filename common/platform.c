@@ -33,7 +33,7 @@ static int erase_page(uint32_t dest)
 	FLASH->AR = dest;
 	FLASH->CR |= FLASH_CR_STRT;
 	int sts = flash_wait_op();
-	FLASH->CR &= (uint32_t) ~(FLASH_CR_PER);
+	FLASH->CR &= (uint32_t)~(FLASH_CR_PER);
 	return sts;
 }
 
@@ -101,7 +101,7 @@ int platform_flash_write(uint32_t dest, const uint8_t *src, uint32_t sz)
 		*(__IO uint16_t *)(dest + (i << 1U)) = halfword;
 
 		sts = flash_wait_op();
-		FLASH->CR &= (uint32_t) ~(FLASH_CR_PG);
+		FLASH->CR &= (uint32_t)~(FLASH_CR_PG);
 		if(sts)
 		{
 			platform_flash_lock();
@@ -125,8 +125,17 @@ int platform_flash_read(uint32_t addr, uint8_t *src, uint32_t sz)
 	return 0;
 }
 
+#if FW_TYPE == FW_APP
+#include "ltc6811.h"
+#endif
+
 void platform_deinit(void)
 {
+#if FW_TYPE == FW_APP
+	ltc681x_clear_discharge(0, bms.ic);
+	ltc681x_clear_discharge(1, bms.ic);
+	ltc6811_apply_cfg();
+#endif
 	platform_flash_lock();
 	__disable_irq();
 	SysTick->CTRL = 0;

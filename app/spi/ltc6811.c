@@ -25,6 +25,7 @@ int ltc6811_init(void)
 	for(uint32_t i = 0; i < LTC6811_COUNT; i++)
 	{
 		ltc681x_set_cfgr_adcopt(i, bms.ic, ADC_MODE_ADCOPT);
+		// ltc681x_set_cfgr_dcto(i, bms.ic, 2);// fail because DTEN is 0
 	}
 	return ltc6811_apply_cfg();
 }
@@ -33,8 +34,8 @@ void ltc6811_parse_cv(bms_t *b)
 {
 	for(uint32_t i = 0; i < 12; i++)
 	{
-		b->u_mv[i] = b->ic[0].cells.c_codes[i];
-		b->u_mv[12 + i] = b->ic[1].cells.c_codes[i];
+		b->u_cell[i] = b->ic[0].cells.c_codes[i];
+		b->u_cell[12 + i] = b->ic[1].cells.c_codes[i];
 	}
 }
 
@@ -94,7 +95,7 @@ int ltc6811_poll(uint32_t diff_ms)
 				if(error == 0) ltc6811_parse_par(&bms);
 			}
 			adc_conv = ADC_CONV_NONE;
-			bms.err_cnt += abs(error);
+			bms.err_cnt += (uint32_t)abs(error);
 			return error ? LTC6811_STS_ERR_PEC : LTC6811_STS_CONV_FIN;
 		}
 		else
@@ -115,7 +116,9 @@ int ltc6811_apply_cfg(void)
 {
 	for(uint32_t i = 0; i < 100; i++)
 	{
+		ltc681x_wakeup_idle(LTC6811_COUNT);
 		ltc681x_wrcfg(LTC6811_ARG);
+		ltc681x_wakeup_idle(LTC6811_COUNT);
 		int sts = ltc681x_rdcfg(LTC6811_ARG);
 		if(sts) continue;
 		bool c = false;
@@ -125,7 +128,7 @@ int ltc6811_apply_cfg(void)
 			if(bms.ic[j].config.tx_data[5] != bms.ic[j].config.rx_data[5]) c = true;
 		}
 		if(c) continue;
-		return i;
+		return (int)i;
 	}
 	return -1;
 }
@@ -176,7 +179,7 @@ void ltc6811_read_data(uint32_t diff_ms)
 			uart_print("C %ld ", c);
 			for(uint8_t j = 0; j < 24; j++)
 			{
-				uart_print("%d ", bms.u_mv[j]);
+				uart_print("%d ", bms.u_cell[j]);
 				if(j && (j % 4) == 3) uart_print("# ");
 			}
 			uart_print("| %d %d => %d | %d %d | %d %d || %d %d\n", bms.u_ic_10mv[0], bms.u_ic_10mv[1], bms.u_bat_10mv,

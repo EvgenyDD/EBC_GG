@@ -47,6 +47,6 @@ void uart_print(const char *format, ...)
 	va_start(args, format);
 	int len = vsnprintf(buf_print, sizeof(buf_print), format, args);
 	va_end(args);
-	uart_tx((uint8_t *)buf_print, len);
-	co_term_send(&CO->term, (uint8_t *)buf_print, len);
+	uart_tx((uint8_t *)buf_print, (uint32_t)len);
+	co_term_send(&CO->term, (uint8_t *)buf_print, (uint32_t)len);
 }

@@ -10,8 +10,8 @@
 typedef struct
 {
 	cell_asic ic[LTC6811_COUNT];
-	uint16_t u_mv[24];				   // cell voltages
-	uint16_t u_bat_10mv;			   // total u_bat
+	uint16_t u_cell[24];			   // cell voltages, 0.1mV
+	uint32_t u_bat_10mv;			   // total u_bat
 	uint16_t u_ic_10mv[LTC6811_COUNT]; // total u of one IC
 	int16_t t_10mC[LTC6811_COUNT];
 	uint16_t va_mv[LTC6811_COUNT];

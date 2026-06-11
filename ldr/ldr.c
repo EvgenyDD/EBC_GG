@@ -207,11 +207,11 @@ void main(void)
 				if(difff >= 100) difff = 0;
 				if(difff < 2)
 				{
-					GPIOA->BSRR = (1 << 3);
+					PIN_SET_(GPIOA, 3);
 				}
 				else
 				{
-					GPIOA->BSRR = (1 << (3 + 16));
+					PIN_RST_(GPIOA, 3);
 				}
 
 				if(!boot_delay && !g_stay_in_boot && system_time_ms > 60000) platform_pwr_off();	// 1 min (no valid app)

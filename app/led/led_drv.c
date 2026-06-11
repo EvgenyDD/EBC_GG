@@ -162,11 +162,11 @@ void led_drv_poll(uint32_t diff_ms)
 	cnt++;
 	if(cnt >= LED_PWM_QUANTS) cnt = 0;
 
-	cnt < led_pwm_lvl[LED_0] ? (GPIOA->BSRR = (1 << 3)) : (GPIOA->BSRR = (1 << (3 + 16)));
-	cnt < led_pwm_lvl[LED_1] ? (GPIOA->BSRR = (1 << (7 + 16))) : (GPIOA->BSRR = (1 << 7));
-	cnt < led_pwm_lvl[LED_2] ? (GPIOA->BSRR = (1 << (4 + 16))) : (GPIOA->BSRR = (1 << 4));
-	cnt < led_pwm_lvl[LED_3] ? (GPIOA->BSRR = (1 << (6 + 16))) : (GPIOA->BSRR = (1 << 6));
-	cnt < led_pwm_lvl[LED_4] ? (GPIOA->BSRR = (1 << (5 + 16))) : (GPIOA->BSRR = (1 << 5));
+	cnt < led_pwm_lvl[LED_0] ? (PIN_SET_(GPIOA, 3)) : (PIN_RST_(GPIOA, 3));
+	cnt < led_pwm_lvl[LED_1] ? (PIN_RST_(GPIOA, 7)) : (PIN_SET_(GPIOA, 7));
+	cnt < led_pwm_lvl[LED_2] ? (PIN_RST_(GPIOA, 4)) : (PIN_SET_(GPIOA, 4));
+	cnt < led_pwm_lvl[LED_3] ? (PIN_RST_(GPIOA, 6)) : (PIN_SET_(GPIOA, 6));
+	cnt < led_pwm_lvl[LED_4] ? (PIN_RST_(GPIOA, 5)) : (PIN_SET_(GPIOA, 5));
 }
 
 void led_drv_set_led(uint32_t led_id, LED_MODE mode)

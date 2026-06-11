@@ -659,7 +659,7 @@ void ltc681x_rdaux_reg(uint8_t reg, // Determines which GPIO voltage register is
 					   uint8_t *data // Array of the unparsed auxiliary codes
 )
 {
-	const uint8_t REG_LEN = 8; // Number of bytes in the register + 2 bytes for the PEC
+	// const uint8_t REG_LEN = 8; // Number of bytes in the register + 2 bytes for the PEC
 	uint8_t cmd[4];
 	uint16_t cmd_pec;
 
@@ -999,11 +999,10 @@ int16_t ltc681x_run_cell_adc_st(uint8_t adc_reg, // Type of register
 /* Runs the ADC overlap test for the IC */
 uint16_t ltc681x_run_adc_overlap(uint8_t total_ic, cell_asic *ic)
 {
-	uint16_t error = 0;
+	int error = 0;
 	int32_t measure_delta = 0;
 	int16_t failure_pos_limit = 20;
 	int16_t failure_neg_limit = -20;
-	int32_t a, b;
 
 	ltc681x_wakeup_idle(total_ic);
 	ltc681x_adol(LTC681x_MD_7KHZ_3KHZ, LTC681x_DCP_DISABLED);
@@ -1146,8 +1145,6 @@ void ltc681x_axow(uint8_t MD,  // ADC Mode
 /* Runs the data sheet algorithm for open wire for single cell detection */
 void ltc681x_get_openwire_pu_pd(uint8_t total_ic, cell_asic ic[])
 {
-	uint16_t OPENWIRE_THRESHOLD = 4000;
-	int16_t openWire_delta[total_ic][LTC681x_NUM_CH];
 	int8_t error;
 	uint32_t conv_time = 0;
 
@@ -1332,7 +1329,6 @@ int8_t ltc681x_rdpwm(uint8_t total_ic,
 					 uint8_t pwmReg, // The PWM Register to be written A or B
 					 cell_asic ic[])
 {
-	const uint8_t BYTES_IN_REG = 8;
 	uint8_t cmd[4];
 	uint8_t read_buffer[256];
 	int8_t pec_error = 0;
@@ -1681,7 +1677,7 @@ void ltc681x_set_cfgr(uint8_t nIC, // Current IC
 					  bool adcopt,	// The ADCOPT bit
 					  bool gpio[5], // The GPIO bits
 					  bool dcc[12], // The DCC bits
-					  bool dcto[4], // The Dcto bits
+					  uint8_t dcto, // The DCTO value
 					  uint16_t uv,	// The UV value
 					  uint16_t ov	// The OV value
 )
@@ -1745,15 +1741,9 @@ void ltc681x_set_cfgr_dis(uint8_t nIC, cell_asic *ic, bool dcc[12])
 }
 
 /* Helper function to control discharge time value */
-void ltc681x_set_cfgr_dcto(uint8_t nIC, cell_asic *ic, bool dcto[4])
+void ltc681x_set_cfgr_dcto(uint8_t nIC, cell_asic *ic, uint8_t dcto)
 {
-	for(int i = 0; i < 4; i++)
-	{
-		if(dcto[i])
-			ic[nIC].config.tx_data[5] = ic[nIC].config.tx_data[5] | (0x01 << (i + 4));
-		else
-			ic[nIC].config.tx_data[5] = ic[nIC].config.tx_data[5] & (~(0x01 << (i + 4)));
-	}
+	ic[nIC].config.tx_data[5] = (ic[nIC].config.tx_data[5] & 0x0F) | ((dcto & 0x0F) << 4);
 }
 
 /* Helper Function to set UV value in CFG register */
@@ -1775,7 +1765,7 @@ void ltc681x_set_cfgr_ov(uint8_t nIC, cell_asic *ic, uint16_t ov)
 }
 
 /* Helper function to set discharge bit in CFG register */
-void ltc681x_set_discharge(int cell, // cell to be discharged [0-11]
+void ltc681x_set_discharge(uint8_t cell, // cell to be discharged [0-11]
 						   bool en,
 						   uint8_t i,	  // IC
 						   cell_asic *ic) // A two dimensional array that will store the data

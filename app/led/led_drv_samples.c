@@ -23,9 +23,9 @@ int led_startup_sample(void)
 		time_ms_prev = time_ms_now;
 	}
 
-	for(uint32_t i = 0; i < LED_COUNT; i++)
+	for(int32_t i = 0; i < LED_COUNT; i++)
 	{
-		led_drv_set_led_manual(i, interval_hit(test_progress_counter, step * (1 + i), cnt_light_half_width, 100000));
+		led_drv_set_led_manual((uint32_t)i, interval_hit(test_progress_counter, step * (1 + i), cnt_light_half_width, 100000));
 	}
 	return 0;
 }

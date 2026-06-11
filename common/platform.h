@@ -49,8 +49,8 @@ void delay_ms(volatile uint32_t delay_ms);
 void platform_watchdog_init(void);
 static inline void platform_watchdog_reset(void) { IWDG_ReloadCounter(); }
 
-static inline void platform_pwr_off(void) { GPIOB->BSRR = (1 << (12 + 16)); }
-static inline void platform_pwr_on(void) { GPIOB->BSRR = (1 << 12); }
+static inline void platform_pwr_off(void) { PIN_RST_(GPIOB, 12); }
+static inline void platform_pwr_on(void) { PIN_SET_(GPIOB, 12); }
 
 uint32_t platform_handle_reset_cause(void);
 const char *platform_reset_cause_get(uint32_t v);

@@ -180,9 +180,9 @@ void ltc681x_adcvsc(uint8_t MD,	  //!< ADC Conversion Mode
 /* Reads and parses the LTC681x cell voltage registers.
  The function is used to read the cell codes of the LTC681x.
  This function will send the requested read commands parse the data and store the cell voltages in the cell_asic structure */
-int8_t ltc681x_rdcv(uint8_t reg,	   //!< Controls which cell voltage register is read back.
-					 uint8_t total_ic, //!< The number of ICs in the system
-					 cell_asic *ic);   //!< Array of the parsed cell codes
+int8_t ltc681x_rdcv(uint8_t reg,	  //!< Controls which cell voltage register is read back.
+					uint8_t total_ic, //!< The number of ICs in the system
+					cell_asic *ic);	  //!< Array of the parsed cell codes
 
 /* Reads and parses the LTC681x auxiliary registers.
  The function is used to read the  parsed GPIO codes of the LTC681x.
@@ -377,7 +377,7 @@ void ltc681x_set_cfgr(uint8_t nIC, //!< Current IC
 					  bool adcopt,	//!< The ADCOPT bit
 					  bool gpio[5], //!< The GPIO bits
 					  bool dcc[12], //!< The DCC bits
-					  bool dcto[4], //!< The Dcto bits
+					  uint8_t dcto, //!< The DCTO bits
 					  uint16_t uv,	//!< The UV value
 					  uint16_t ov	//!< The OV value
 );
@@ -409,7 +409,7 @@ void ltc681x_set_cfgr_dis(uint8_t nIC, //!< Current IC
 // Helper function to control discharge time value
 void ltc681x_set_cfgr_dcto(uint8_t nIC, //!< Current IC
 						   cell_asic *ic,
-						   bool dcto[4] //!< The Dcto bits
+						   uint8_t dcto //!< The DCTO value
 );
 
 // Helper function to set uv field in CFGRA register
@@ -424,7 +424,7 @@ void ltc681x_set_cfgr_ov(uint8_t nIC, //!< Current IC
 						 uint16_t ov //!< The OV value
 );
 
-void ltc681x_set_discharge(int cell, bool en, uint8_t i, cell_asic *ic);
+void ltc681x_set_discharge(uint8_t cell, bool en, uint8_t i, cell_asic *ic);
 void ltc681x_set_pwm(uint8_t pwm, int cell, uint8_t i, cell_asic *ic);
 
 #endif // LTC681X_H

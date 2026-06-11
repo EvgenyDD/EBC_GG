@@ -426,7 +426,7 @@ COMMON_WARN += -Wpointer-arith
 COMMON_WARN += -Wredundant-decls
 COMMON_WARN += -Wshadow
 COMMON_WARN += -Wsign-compare
-# COMMON_WARN += -Wsign-conversion
+COMMON_WARN += -Wsign-conversion
 COMMON_WARN += -Wstack-protector
 COMMON_WARN += -Wstrict-aliasing=1
 COMMON_WARN += -Wstrict-overflow=2
@@ -439,6 +439,8 @@ COMMON_WARN += -Wunknown-pragmas
 COMMON_WARN += -Wunreachable-code
 COMMON_WARN += -Wunsafe-loop-optimizations
 COMMON_WARN += -Wunused-function
+COMMON_WARN += -Wunused-value
+COMMON_WARN += -Wunused-variable
 COMMON_WARN += -Wvariadic-macros
 # COMMON_WARN += -Wvla
 COMMON_WARN += -Wvolatile-register-var
