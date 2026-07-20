@@ -299,6 +299,7 @@ void main(void)
 					}
 				}
 
+				bool is_chrg = gg.cur > 950;
 				if(gg.cur > 950)
 				{
 					g_bal_act = true;
@@ -427,17 +428,21 @@ void main(void)
 #define BAL_TMR_BAL 10000
 #define BAL_TMR_BAL0 500
 #define BAL_START_LIFE 34000
+#define BAL_START_LIFE_CHRG 35500
 #define BAL_HYST 200
-							uint32_t min_volt = 100000; // *0.1mV
+							// uint16_t bal_start_life = is_chrg ? BAL_START_LIFE_CHRG : BAL_START_LIFE;
+							uint16_t bal_start_life = BAL_START_LIFE;
+							uint32_t min_volt = 100000, max_volt = 0; // *0.1mV
 							{
 								for(uint32_t i = 0; i < 24; i++)
 								{
 									if(min_volt > bms.u_cell[i]) min_volt = bms.u_cell[i];
+									if(max_volt < bms.u_cell[i]) max_volt = bms.u_cell[i];
 								}
 								uint32_t bal_en = 0, cnt_en = 0;
 								for(uint32_t i = 0; i < 24; i++)
 								{
-									if(bms.u_cell[i] > BAL_START_LIFE && bms.u_cell[i] > min_volt + BAL_HYST)
+									if(bms.u_cell[i] > bal_start_life && bms.u_cell[i] > min_volt + BAL_HYST)
 									{
 										bal_en |= 1UL << i;
 										cnt_en++;
@@ -462,6 +467,7 @@ void main(void)
 							upd_bal_pending = true;
 							if(info_mask == 0) bal.tmr_bal = BAL_TMR_BAL0;
 
+							if(max_volt > 36500) uart_print("ALERT %ld %ld\n", bms.u_bat_10mv, max_volt);
 							uart_print("B(%ld.%ld): ", min_volt / 10000, min_volt % 10000);
 							for(uint16_t i = 0; i < 24; i++)
 								if(bal.bal_en & (1 << i)) uart_print("%c%d %d.%d | ",
@@ -512,31 +518,6 @@ void main(void)
 				{
 					g_bal_act = false;
 				}
-
-#if 0
-						{
-							if(p >= 200)
-							{
-								p = 0;
-								static uint32_t vx = 0;
-								vx++;
-								ltc681x_set_discharge(0, vx & 2, 0, bms.ic);
-								ltc681x_set_discharge(1, vx & 2, 0, bms.ic);
-								ltc681x_set_discharge(8, vx & 2, 0, bms.ic);
-								ltc681x_set_discharge(9, vx & 2, 0, bms.ic);
-								ltc681x_set_discharge(11, vx & 2, 0, bms.ic);
-
-								ltc681x_set_discharge(0, vx & 1, 1, bms.ic);
-								ltc681x_set_discharge(1, vx & 1, 1, bms.ic);
-								ltc681x_set_discharge(8, vx & 1, 1, bms.ic);
-								ltc681x_set_discharge(9, vx & 1, 1, bms.ic);
-								ltc681x_set_discharge(11, vx & 1, 1, bms.ic);
-								int vvv = ltc6811_apply_cfg();
-								uart_print("%d\n", vvv);
-							}
-						}
-#endif
-				// uart_print("bms fin conv %ld %ld\n", bms.last_adc_cv_ms, bms.last_adc_par_ms);
 			}
 		}
 

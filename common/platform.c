@@ -1,4 +1,5 @@
 #include "platform.h"
+#include "fw_header.h"
 #include "lib.h"
 #include <string.h>
 

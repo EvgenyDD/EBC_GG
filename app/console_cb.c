@@ -58,8 +58,8 @@ static void bms_cb(const char *req, int len, int *ret)
 	uart_print("-----BMS-----\n");
 	for(uint8_t j = 0; j < 24; j++)
 	{
-		uart_print("%d.%02d ", bms.u_cell[j] / 10000, (bms.u_cell[j] / 100) % 100);
-		if(j && (j % 4) == 3) uart_print("# ");
+		uart_print("%d.%04d ", bms.u_cell[j] / 10000, bms.u_cell[j] % 10000);
+		if(j && (j % 4) == 3 && j != 23) uart_print("# ");
 	}
 	uart_print("\n");
 	uart_print(" %d.%02d %d.%02d => %ld.%02ld | %d.%d %d.%d | %d.%03d %d.%03d || %d.%03d %d.%03d\n",
